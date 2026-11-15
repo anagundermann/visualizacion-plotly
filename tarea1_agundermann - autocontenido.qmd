@@ -1,5 +1,5 @@
 ---
-title: "Visualización interactiva con Plotly"
+title: "Visualización interactiva con plotly"
 author: "Ana Gundermann"
 institute:
   - "Universidad de Valparaíso"
@@ -100,7 +100,7 @@ datos <- plotly::highlight_key(
 
 
 
-## ¿Por qué Plotly?
+## ¿Por qué plotly?
 
 Una visualización **estática** permite **observar** los datos.
 
@@ -113,7 +113,7 @@ Una **interactiva** permite además **explorarlos**:
 
 
 ::: {.plotly-box}
-**Plotly** transforma **datos + configuración del gráfico** en una **visualización interactiva**.
+**plotly** transforma **datos + configuración del gráfico** en una **visualización interactiva**.
 
 En R podemos construirla directamente con **`plot_ly()`** o transformar un gráfico creado con **ggplot2** mediante **`ggplotly()`**.
 :::
@@ -394,7 +394,7 @@ grafico_doble
 
 ## Superficie 3D interactiva
 
-Con pocas líneas de código, Plotly permite crear una superficie 3D que puede rotarse, acercarse y explorarse directamente.
+Con pocas líneas de código, plotly permite crear una superficie 3D que puede rotarse, acercarse y explorarse directamente.
 
 ```{r}
 #| echo: true
