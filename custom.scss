@@ -122,25 +122,19 @@ $presentation-heading-font-weight: 500;
 }
 
 .reveal .pie-armado .pie-a {
-  background: conic-gradient(
-    #2f2aa3 0deg 130deg,
-    transparent 130deg 360deg
-  );
+  background: conic-gradient(#2f2aa3 0deg 130deg,
+      transparent 130deg 360deg);
 }
 
 .reveal .pie-armado .pie-b {
-  background: conic-gradient(
-    transparent 0deg 130deg,
-    #e07a5f 130deg 245deg,
-    transparent 245deg 360deg
-  );
+  background: conic-gradient(transparent 0deg 130deg,
+      #e07a5f 130deg 245deg,
+      transparent 245deg 360deg);
 }
 
 .reveal .pie-armado .pie-c {
-  background: conic-gradient(
-    transparent 0deg 245deg,
-    #3aa17e 245deg 360deg
-  );
+  background: conic-gradient(transparent 0deg 245deg,
+      #3aa17e 245deg 360deg);
 }
 
 .reveal .pie-armado::after {
@@ -251,25 +245,19 @@ $presentation-heading-font-weight: 500;
 }
 
 .reveal .pie-stage-unico:has(.estado-3.visible) .pie-a {
-  background: conic-gradient(
-    #2f2aa3 0deg 130deg,
-    transparent 130deg 360deg
-  );
+  background: conic-gradient(#2f2aa3 0deg 130deg,
+      transparent 130deg 360deg);
 }
 
 .reveal .pie-stage-unico:has(.estado-3.visible) .pie-b {
-  background: conic-gradient(
-    transparent 0deg 130deg,
-    #e07a5f 130deg 245deg,
-    transparent 245deg 360deg
-  );
+  background: conic-gradient(transparent 0deg 130deg,
+      #e07a5f 130deg 245deg,
+      transparent 245deg 360deg);
 }
 
 .reveal .pie-stage-unico:has(.estado-3.visible) .pie-c {
-  background: conic-gradient(
-    transparent 0deg 245deg,
-    #3aa17e 245deg 360deg
-  );
+  background: conic-gradient(transparent 0deg 245deg,
+      #3aa17e 245deg 360deg);
 }
 
 /* Agujero central de la dona en el tercer estado */
@@ -305,7 +293,7 @@ $presentation-heading-font-weight: 500;
   font-size: 0.7em;
 }
 
-.reveal .code-fold > summary {
+.reveal .code-fold>summary {
   font-size: 0.7em;
 }
 
@@ -320,4 +308,43 @@ $presentation-heading-font-weight: 500;
   padding: 0.7em 1em;
   margin: 0.7em 0;
   border-radius: 4px;
+}
+
+/* Tamaño de los títulos de las diapositivas */
+.reveal .slides section h2 {
+  font-size: 48px;
+}
+
+/* Portada: titulo centrado e informacion inferior derecha */
+
+.reveal .slides #title-slide {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 30px 45px 35px;
+}
+
+.reveal #title-slide h1.title {
+  align-self: center;
+  width: 100%;
+  margin: auto 0;
+  text-align: center;
+  font-size: 72px;
+  line-height: 1.15;
+  color: #3434A8;
+}
+
+.reveal #title-slide .author,
+.reveal #title-slide .institute,
+.reveal #title-slide .date {
+  align-self: flex-end;
+  text-align: right;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0;
+  color: #555555;
+  font-weight: 400;
 }

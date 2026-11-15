@@ -1,12 +1,19 @@
 ---
 title: "Visualización interactiva con Plotly"
 author: "Ana Gundermann"
-course: "Visualización de Datos"
+institute:
+  - "Universidad de Valparaíso"
+  - "Ingeniería Civil Matemática"
+  - "Visualización de Datos"
+date: "2026-08-31"
+date-format: "[Agosto] YYYY"
 lang: es
 
 format:
   revealjs:
     theme: [default, custom.scss]
+    title-slide-style: pandoc
+    center-title-slide: false
     smaller: true
     slide-number: true
     embed-resources: true
@@ -32,7 +39,6 @@ library(RESI)
 library(ggplot2)
 
 
-
 ventas <- readr::read_csv(
   "comex_importacion_2025.csv",
   show_col_types = FALSE
@@ -43,18 +49,25 @@ ventas <- readr::read_csv(
 #| message: false
 #| warning: false
 
-seguro = insurance
-seguro = na.omit(seguro)
+seguro <- insurance
+seguro <- na.omit(seguro)
+
+# Traduccion unica para los hover de todas las diapositivas.
+seguro$sex <- dplyr::recode(
+  as.character(seguro$sex),
+  male = "Masculino",
+  female = "Femenino"
+)
 ####seguro$smoker = as.factor(seguro$smoker)
-seguro$smoker = factor(
+seguro$smoker <- factor(
   seguro$smoker,
-  levels = c(0,1),
-  labels = c("No Fumador", "Fumador") 
+  levels = c(0, 1),
+  labels = c("No Fumador", "Fumador")
 )
 
-seguro$id = seq_len(nrow(seguro))  #el data sat no tiene id se lo agregamos
+seguro$id <- seq_len(nrow(seguro)) #el data sat no tiene id se lo agregamos
 
-datos = plotly::highlight_key(
+datos <- plotly::highlight_key(
   seguro,
   ~id
 )
@@ -89,9 +102,9 @@ datos = plotly::highlight_key(
 
 ## ¿Por qué Plotly?
 
-Una visualización estática permite **observar** los datos.
+Una visualización **estática** permite **observar** los datos.
 
-Una visualización interactiva permite además **explorarlos**:
+Una **interactiva** permite además **explorarlos**:
 
 - consultar información al pasar el cursor;
 - acercar y recorrer la visualización;
@@ -113,7 +126,7 @@ En R podemos construirla directamente con **`plot_ly()`** o transformar un gráf
 
 ## Comparando grupos 
 
-Podemos usar atributos visuales, como el color, para distinguir grupos dentro de los datos.
+Podemos usar atributos visuales, como el color, para distinguir grupos dentro de los datos. Al pasar el cursor sobre cada punto, podemos consultar información detallada de cada observación.
 
 ```{r}
 #| echo: true
@@ -123,19 +136,26 @@ Podemos usar atributos visuales, como el color, para distinguir grupos dentro de
 #| warning: false
 #| code-line-numbers: "5-14|27-29|33,41-43,51-56"
 
-plot_color = ggplot2::ggplot(data = seguro) +
+plot_color <- ggplot2::ggplot(data = seguro) +
   ggplot2::aes(
     x = age,
     y = charges,
     color = smoker,
     text = paste(
-      "Edad:", age,
-      "<br>Gastos:", charges,
-      "<br>Sexo:", sex,
-      "<br>IMC:", bmi,
-      "<br>Hijos:", children,
-      "<br>Fumador:", smoker,
-      "<br>Región:", region
+      "Edad:",
+      age,
+      "<br>Gastos:",
+      charges,
+      "<br>Sexo:",
+      sex,
+      "<br>IMC:",
+      bmi,
+      "<br>Hijos:",
+      children,
+      "<br>Fumador:",
+      smoker,
+      "<br>Región:",
+      region
     )
   ) +
   ggplot2::geom_point() +
@@ -149,7 +169,7 @@ plot_color = ggplot2::ggplot(data = seguro) +
     palette = "Dark2"
   )
 
-grafico_color = plotly::ggplotly(
+grafico_color <- plotly::ggplotly(
   plot_color,
   tooltip = "text",
   width = 900,
@@ -157,34 +177,49 @@ grafico_color = plotly::ggplotly(
 ) %>%
   plotly::layout(
     showlegend = FALSE,
+    dragmode = FALSE,
+    yaxis = list(
+      title = list(
+        text = "Gastos médicos",
+        standoff = 10
+      ),
+      automargin = TRUE
+    ),
     margin = list(
-  t = 55,
-  b = 70,
-  r = 20,
-  l = 70
-),
+      t = 55,
+      b = 70,
+      r = 20,
+      l = 105
+    ),
     updatemenus = list(
-  list(
-    type = "buttons",
-    direction = "left",
-    x = 0.99,
-    y = -0.12,
-    xanchor = "right",
-    yanchor = "top",
-    pad = list(r = 0, t = 0),
-    font = list(size = 9),
-    buttons = list(
       list(
-        label = "Leyenda",
-        method = "relayout",
-        args = list("showlegend", TRUE),
-        args2 = list("showlegend", FALSE)
+        type = "buttons",
+        direction = "left",
+        x = 0.99,
+        y = -0.12,
+        xanchor = "right",
+        yanchor = "top",
+        pad = list(r = 0, t = 0),
+        font = list(size = 9),
+        buttons = list(
+          list(
+            label = "Leyenda",
+            method = "relayout",
+            args = list("showlegend", TRUE),
+            args2 = list("showlegend", FALSE)
+          )
+        )
       )
     )
   )
+grafico_color <- plotly::config(
+  grafico_color,
+  displayModeBar = FALSE,
+  scrollZoom = FALSE,
+  doubleClick = FALSE
 )
-  )
 ```
+
 ::: {.grafico-centrado}
 ```{r}
 grafico_color
@@ -192,13 +227,10 @@ grafico_color
 :::
 
 
-
-
-
 ## Exploración coordinada 
 
 ::: {.texto-pequeno}
-Podemos vincular distintas visualizaciones para explorar las mismas observaciones desde diferentes variables.
+Podemos vincular distintas visualizaciones para explorar las mismas observaciones desde diferentes variables. Selecciona un conjunto de puntos en el gráfico de IMC y observa cómo se destacan las mismas personas en el gráfico de edad.
 :::
 
 
@@ -210,26 +242,27 @@ Podemos vincular distintas visualizaciones para explorar las mismas observacione
 #| warning: false
 #| code-line-numbers: "1-6|60-71|73-78|102-111"
 
-seguro$id = seq_len(nrow(seguro))
+seguro$id <- seq_len(nrow(seguro))
 
-datos = plotly::highlight_key(
+datos <- plotly::highlight_key(
   seguro,
   ~id
 )
 
-plot_edad = ggplot2::ggplot(data = datos) +
+plot_edad <- ggplot2::ggplot(data = datos) +
   ggplot2::aes(
     x = age,
     y = charges,
     color = smoker,
-    text = paste(
-      "Edad:", age,
-      "<br>Gastos:", charges,
-      "<br>Sexo:", sex,
-      "<br>IMC:", bmi,
-      "<br>Hijos:", children,
-      "<br>Fumador:", smoker,
-      "<br>Región:", region
+    text = paste0(
+      "Edad: ",
+      age,
+      "<br>Gastos: US$ ",
+      formatC(charges, format = "f", digits = 0, big.mark = ","),
+      "<br>IMC: ",
+      sprintf("%.1f", bmi),
+      "<br>Fumador: ",
+      smoker
     )
   ) +
   ggplot2::geom_point() +
@@ -243,38 +276,35 @@ plot_edad = ggplot2::ggplot(data = datos) +
     palette = "Dark2"
   )
 
-plot_imc2 = ggplot2::ggplot(data = datos) +
+plot_imc2 <- ggplot2::ggplot(data = datos) +
   ggplot2::aes(
     x = bmi,
     y = charges,
-    color = smoker,
-    text = paste(
-      "Edad:", age,
-      "<br>Gastos:", charges,
-      "<br>Sexo:", sex,
-      "<br>IMC:", bmi,
-      "<br>Hijos:", children,
-      "<br>Fumador:", smoker,
-      "<br>Región:", region
+    text = paste0(
+      "Edad: ",
+      age,
+      "<br>IMC: ",
+      sprintf("%.1f", bmi),
+      "<br>Gastos: US$ ",
+      formatC(charges, format = "f", digits = 0, big.mark = ",")
     )
   ) +
-  ggplot2::geom_point() +
+  ggplot2::geom_point(
+    color = "#8795A7"
+  ) +
   ggplot2::theme_bw() +
   ggplot2::labs(
     x = "IMC",
     y = "Gastos médicos",
     color = NULL
-  ) +
-  ggplot2::scale_color_brewer(
-    palette = "Dark2"
   )
 
-grafico3 = plotly::ggplotly(
+grafico3 <- plotly::ggplotly(
   plot_edad,
   tooltip = "text"
 )
 
-grafico4 = plotly::ggplotly(
+grafico4 <- plotly::ggplotly(
   plot_imc2,
   tooltip = "text"
 ) |>
@@ -282,16 +312,17 @@ grafico4 = plotly::ggplotly(
     showlegend = FALSE
   )
 
-grafico_doble = plotly::subplot(
+grafico_doble <- plotly::subplot(
   grafico3,
   grafico4,
   nrows = 1,
   shareY = TRUE
 )
 
-grafico_doble = plotly::layout(
+grafico_doble <- plotly::layout(
   grafico_doble,
   title = "Gastos Médicos según Edad e IMC",
+  dragmode = "select",
   width = 1000,
   height = 430,
   margin = list(
@@ -311,7 +342,7 @@ grafico_doble = plotly::layout(
   )
 )
 
-grafico_doble = plotly::highlight(
+grafico_doble <- plotly::highlight(
   grafico_doble,
   on = "plotly_selected",
   off = "plotly_deselect",
@@ -322,9 +353,27 @@ grafico_doble = plotly::highlight(
   )
 )
 
-grafico_doble = plotly::config(
+grafico_doble <- plotly::config(
   grafico_doble,
-  doubleClickDelay = 500
+  displaylogo = FALSE,
+  displayModeBar = TRUE,
+  scrollZoom = FALSE,
+  doubleClickDelay = 500,
+  modeBarButtonsToRemove = c(
+    "toImage",
+    "sendDataToCloud",
+    "sendChartToCloud",
+    "zoom2d",
+    "pan2d",
+    "zoomIn2d",
+    "zoomOut2d",
+    "autoScale2d",
+    "resetScale2d",
+    "hoverClosestCartesian",
+    "hoverCompareCartesian",
+    "toggleSpikelines",
+    "toggleHover"
+  )
 )
 ```
 
@@ -374,7 +423,88 @@ Plotly permite agregar nuevas capas de información, como **curvas de nivel y su
 #| echo: true
 #| code-fold: true
 #| code-summary: "Ver código"
-#| code-line-numbers: "1-7|53-62|64-71|91-102,104-108"
+#| message: false
+#| warning: false
+
+figu_niveles <- plotly::plot_ly(
+  z = ~volcano,
+  width = 900,
+  height = 430
+) |>
+  plotly::add_surface(
+    colorscale = "Viridis",
+    showscale = FALSE,
+    contours = list(
+      z = list(
+        show = TRUE,
+        usecolormap = TRUE,
+        highlightcolor = "#ffffff",
+        project = list(z = TRUE)
+      )
+    ),
+    hovertemplate = paste0(
+      "Altura relativa: %{z:.0f}",
+      "<extra></extra>"
+    )
+  ) |>
+  plotly::layout(
+    scene = list(
+      xaxis = list(title = "X"),
+      yaxis = list(title = "Y"),
+      zaxis = list(
+        title = "Altura relativa",
+        range = c(75, 200)
+      ),
+      aspectmode = "manual",
+      aspectratio = list(
+        x = 1.2,
+        y = 1,
+        z = 0.65
+      ),
+      camera = list(
+        eye = list(x = 1.6, y = 1.6, z = 1.2)
+      )
+    ),
+    margin = list(
+      t = 0,
+      b = 0,
+      l = 0,
+      r = 0
+    )
+  ) |>
+  plotly::config(
+    displaylogo = FALSE,
+    displayModeBar = "hover",
+    modeBarButtons = list(
+      list(
+        "orbitRotation",
+        "zoom3d",
+        "resetCameraDefault3d"
+      )
+    ),
+    scrollZoom = FALSE
+  )
+```
+
+::: {.grafico-centrado}
+```{r}
+#| echo: false
+figu_niveles
+```
+:::
+
+## Animación temporal: nivel del Lago Hurón
+
+::: {.texto-pequeno}
+Plotly permite visualizar cómo evolucionan los datos a lo largo del tiempo mediante animaciones interactivas. En este ejemplo, podemos explorar las variaciones del nivel del lago Hurón año a año utilizando los controles de reproducción.
+:::
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "Ver código"
+#| message: false
+#| warning: false
 
 df <- data.frame(
   anio = as.numeric(time(LakeHuron)),
@@ -382,14 +512,16 @@ df <- data.frame(
 )
 
 media <- mean(df$nivel)
-ventana <- 20
 
-agregar_serie_completa = function(grafico, df) {
+# Limites fijos con espacio adicional
+rango_x <- range(df$anio) + c(-1, 1)
+rango_y <- range(df$nivel) + c(-0.3, 0.3)
 
-  x_completo = jsonlite::toJSON(df$anio)
-  y_completo = jsonlite::toJSON(df$nivel)
+# Boton para mostrar todos los años
+agregar_serie_completa <- function(grafico, df) {
+  anio_final <- max(df$anio)
 
-  boton_completo = list(
+  boton_completo <- list(
     name = "Mostrar serie completa",
 
     icon = list(
@@ -401,69 +533,94 @@ agregar_serie_completa = function(grafico, df) {
     click = htmlwidgets::JS(
       paste0(
         "function(gd) {
+          Plotly.animate(gd, ['",
+        anio_final,
+        "'], {
+            mode: 'immediate',
+            transition: {duration: 0},
+            frame: {duration: 0, redraw: false}
+          });
 
-           Plotly.restyle(
-             gd,
-             {
-               x: [", x_completo, "],
-               y: [", y_completo, "]
-             },
-             [0]
-           );
-
-           Plotly.relayout(
-             gd,
-             {
-               'xaxis.range': [", min(df$anio), ", ", max(df$anio), "]
-             }
-           );
-         }"
+          Plotly.relayout(gd, {
+            'xaxis.range': [",
+        rango_x[1],
+        ",",
+        rango_x[2],
+        "],
+            'yaxis.range': [",
+        rango_y[1],
+        ",",
+        rango_y[2],
+        "]
+          });
+        }"
       )
     )
   )
 
   plotly::config(
     grafico,
+    displaylogo = FALSE,
     modeBarButtonsToAdd = list(boton_completo)
   )
 }
 
-animacion <- lapply(ventana:nrow(df), function(i) {
-
+# Animacion acumulativa
+# Cada año conserva todos los anteriores
+animacion <- lapply(seq_len(nrow(df)), function(i) {
   data.frame(
-    anio = df$anio[(i - ventana + 1):i],
-    nivel = df$nivel[(i - ventana + 1):i],
+    anio = df$anio[seq_len(i)],
+    nivel = df$nivel[seq_len(i)],
     frame = df$anio[i]
   )
-
-}) %>%
+}) |>
   dplyr::bind_rows()
 
+# Grafico principal
 fig <- plotly::plot_ly(
   data = animacion,
   x = ~anio,
   y = ~nivel,
   frame = ~frame,
   type = "scatter",
-  mode = "lines",
+  mode = "lines+markers",
   name = "Nivel del lago",
+  line = list(
+    color = "#287DC0",
+    width = 2.5
+  ),
+  marker = list(
+    size = 4
+  ),
+  text = ~ paste0(
+    "Año: ",
+    anio,
+    "<br>Nivel: ",
+    sprintf("%.2f", nivel),
+    " pies"
+  ),
+  hoverinfo = "text",
   width = 900,
   height = 430
-) %>%
+) |>
   plotly::layout(
     title = "Oscilación del nivel del Lago Hurón",
 
     margin = list(
-      t = 80
+      t = 65,
+      b = 95,
+      l = 70,
+      r = 25
     ),
 
     xaxis = list(
-      title = "Año"
+      title = "Año",
+      range = rango_x
     ),
 
     yaxis = list(
-      title = "Nivel",
-      range = range(df$nivel)
+      title = "Nivel (pies)",
+      range = rango_y
     ),
 
     shapes = list(
@@ -474,18 +631,82 @@ fig <- plotly::plot_ly(
         y0 = media,
         y1 = media,
         line = list(
-          dash = "dash"
+          color = "#555555",
+          dash = "dash",
+          width = 1.5
         )
       )
     )
-  ) %>%
+  ) |>
   plotly::animation_opts(
-    frame = 150,
+    frame = 180,
     transition = 0,
     redraw = FALSE
   )
 
-fig = agregar_serie_completa(fig, df)
+# Control de años
+fig <- plotly::animation_slider(
+  fig,
+  x = 0.20,
+  len = 0.78,
+  currentvalue = list(
+    prefix = "Año: "
+  )
+)
+
+# Boton de reproduccion
+fig <- plotly::animation_button(
+  fig,
+  x = 0.01,
+  xanchor = "left",
+  y = 0,
+  yanchor = "top",
+  direction = "right",
+  showactive = FALSE
+)
+
+# Boton independiente para pausar
+boton_pausa <- list(
+  type = "buttons",
+  direction = "right",
+  x = 0.11,
+  y = 0,
+  xanchor = "left",
+  yanchor = "top",
+  pad = list(t = 60, r = 0),
+  showactive = FALSE,
+  buttons = list(
+    list(
+      label = "Pausa",
+      method = "animate",
+      args = list(
+        list(NULL),
+        list(
+          mode = "immediate",
+          frame = list(
+            duration = 0,
+            redraw = FALSE
+          ),
+          transition = list(
+            duration = 0
+          )
+        )
+      )
+    )
+  )
+)
+
+fig$x$layout$updatemenus <- c(
+  fig$x$layout$updatemenus,
+  list(boton_pausa)
+)
+
+# Ocultar toda la barra superior
+fig <- plotly::config(
+  fig,
+  displayModeBar = FALSE,
+  scrollZoom = FALSE
+)
 ```
 
 ::: {.grafico-centrado}
@@ -521,14 +742,14 @@ flujos2 <- ventas %>%
   dplyr::filter(`Pais origen` %in% top_paises$`Pais origen`) %>%
   dplyr::mutate(
     categoria = dplyr::case_when(
-      grepl("carne bovina|carnes bovinas",
-            Producto, ignore.case = TRUE) ~ "Carne bovina",
-      grepl("maíz|maices|maíces",
-            Producto, ignore.case = TRUE) ~ "Maíz",
-      grepl("soya|soja",
-            Producto, ignore.case = TRUE) ~ "Soya",
-      grepl("azúcar",
-            Producto, ignore.case = TRUE) ~ "Azúcar",
+      grepl(
+        "carne bovina|carnes bovinas",
+        Producto,
+        ignore.case = TRUE
+      ) ~ "Carne bovina",
+      grepl("maíz|maices|maíces", Producto, ignore.case = TRUE) ~ "Maíz",
+      grepl("soya|soja", Producto, ignore.case = TRUE) ~ "Soya",
+      grepl("azúcar", Producto, ignore.case = TRUE) ~ "Azúcar",
       TRUE ~ "Otros"
     )
   ) %>%
@@ -567,8 +788,7 @@ colores_nodos <- sapply(nodos, function(n) {
 })
 ```
 
-
-Un diagrama **Sankey** permite explorar cómo se distribuyen los flujos entre países de origen y categorías de productos.
+Un diagrama **Sankey** permite visualizar cómo se distribuyen los flujos entre países de origen y categorías de productos. El grosor de las conexiones representa la magnitud de cada flujo.
 
 ```{r}
 #| echo: true
@@ -596,26 +816,26 @@ totales_producto <- flujos2 %>%
 
 # Texto interactivo de los nodos
 hover_nodos <- sapply(nodos, function(x) {
-
   if (x %in% totales_pais$`Pais origen`) {
-
     fila <- totales_pais[totales_pais$`Pais origen` == x, ]
 
     paste0(
-      "<b>", x, "</b><br>",
+      "<b>",
+      x,
+      "</b><br>",
       "Total exportado a Chile: USD ",
       round(fila$total / 1e9, 1),
       " mil millones<br>",
       "Productos diferentes: ",
       fila$n_productos
     )
-
   } else {
-
     fila <- totales_producto[totales_producto$categoria == x, ]
 
     paste0(
-      "<b>", x, "</b><br>",
+      "<b>",
+      x,
+      "</b><br>",
       "Total importado: USD ",
       round(fila$total / 1e9, 1),
       " mil millones<br>",
@@ -671,62 +891,116 @@ fig3 <- fig3 %>%
 
     annotations = list(
       list(
-        x = -0.02, y = 0.94,
+        x = -0.02,
+        y = 0.94,
         text = "Brasil",
         showarrow = FALSE,
         xanchor = "right"
       ),
       list(
-        x = -0.02, y = 0.67,
+        x = -0.02,
+        y = 0.67,
         text = "Paraguay",
         showarrow = FALSE,
         xanchor = "right"
       ),
       list(
-        x = -0.02, y = 0.45,
+        x = -0.02,
+        y = 0.45,
         text = "Estados Unidos",
         showarrow = FALSE,
         xanchor = "right"
       ),
       list(
-        x = -0.02, y = 0.20,
+        x = -0.02,
+        y = 0.20,
         text = "Argentina",
         showarrow = FALSE,
         xanchor = "right"
       ),
       list(
-        x = -0.02, y = -0.01,
+        x = -0.02,
+        y = -0.01,
         text = "China",
         showarrow = FALSE,
         xanchor = "right"
       ),
 
       list(
-        x = 1.02, y = 0.78,
+        x = 1.02,
+        y = 0.78,
         text = "Carne bovina",
         showarrow = FALSE,
         xanchor = "left"
       ),
       list(
-        x = 1.02, y = 0.47,
+        x = 1.02,
+        y = 0.47,
         text = "Azúcar",
         showarrow = FALSE,
         xanchor = "left"
       ),
       list(
-        x = 1.02, y = 0.26,
+        x = 1.02,
+        y = 0.26,
         text = "Maíz",
         showarrow = FALSE,
         xanchor = "left"
       ),
       list(
-        x = 1.02, y = 0.05,
+        x = 1.02,
+        y = 0.05,
         text = "Soya",
         showarrow = FALSE,
         xanchor = "left"
       )
     )
   )
+
+# Conservar el restablecimiento nativo del Sankey
+# y ocultar los botones accesorios
+fig3 <- plotly::config(
+  fig3,
+  displaylogo = FALSE,
+  displayModeBar = "hover",
+  modeBarButtonsToRemove = c(
+    "toImage",
+    "sendChartToCloud"
+  )
+)
+
+# Cambiar el texto del boton de restablecimiento
+fig3 <- htmlwidgets::onRender(
+  fig3,
+  "
+  function(el, x) {
+
+    function cambiarEtiqueta() {
+      var botones = el.querySelectorAll('.modebar-btn');
+
+      botones.forEach(function(boton) {
+        var titulo = boton.getAttribute('data-title') || '';
+
+        if (titulo.toLowerCase().includes('reset')) {
+          boton.setAttribute(
+            'data-title',
+            'Restablecer posiciones'
+          );
+
+          boton.setAttribute(
+            'aria-label',
+            'Restablecer posiciones'
+          );
+        }
+      });
+    }
+
+    cambiarEtiqueta();
+
+    el.on('plotly_afterplot', cambiarEtiqueta);
+  }
+  "
+)
 ```
 
 ::: {.grafico-centrado}
@@ -735,6 +1009,12 @@ fig3
 ```
 ::: 
 
+<p style="font-size: 12px; color: #777; text-align: center;">
+  <strong>Elaborado a partir de datos CSV · Fuente : </strong>&nbsp;&nbsp;
+  <a href="https://datos.odepa.gob.cl/dataset/comercio-exterior/resource/670c25a8-ff81-48ab-be4d-da0746bc15ec" target="_blank">
+    ODEPA — Comercio exterior, importaciones 2025
+  </a>
+</p>
 
 
 ## Explorando jerarquías: Sunburst
@@ -750,14 +1030,14 @@ sun_data <- ventas %>%
   dplyr::filter(`Pais origen` %in% top_paises$`Pais origen`) %>%
   dplyr::mutate(
     categoria = dplyr::case_when(
-      grepl("carne bovina|carnes bovinas",
-            Producto, ignore.case = TRUE) ~ "Carne bovina",
-      grepl("maíz|maices|maíces",
-            Producto, ignore.case = TRUE) ~ "Maíz",
-      grepl("soya|soja",
-            Producto, ignore.case = TRUE) ~ "Soya",
-      grepl("azúcar",
-            Producto, ignore.case = TRUE) ~ "Azúcar",
+      grepl(
+        "carne bovina|carnes bovinas",
+        Producto,
+        ignore.case = TRUE
+      ) ~ "Carne bovina",
+      grepl("maíz|maices|maíces", Producto, ignore.case = TRUE) ~ "Maíz",
+      grepl("soya|soja", Producto, ignore.case = TRUE) ~ "Soya",
+      grepl("azúcar", Producto, ignore.case = TRUE) ~ "Azúcar",
       TRUE ~ NA_character_
     )
   ) %>%
@@ -803,7 +1083,9 @@ sunburst_data <- dplyr::bind_rows(
 )
 
 hover_sun <- paste0(
-  "<b>", sunburst_data$labels, "</b><br>",
+  "<b>",
+  sunburst_data$labels,
+  "</b><br>",
   "USD CIF: ",
   round(sunburst_data$values / 1e9, 1),
   " mil millones"
@@ -840,14 +1122,23 @@ fig_sun <- plotly::plot_ly(
       b = 20
     )
   )
-
-
+fig_sun <- plotly::config(
+  fig_sun,
+  displayModeBar = FALSE
+)
 ```
 ::: {.grafico-centrado}
 ```{r}
 fig_sun
 ```
 :::
+
+<p style="font-size: 12px; color: #777; text-align: center;">
+  <strong>Elaborado a partir de datos CSV · Fuente : </strong>&nbsp;&nbsp;
+  <a href="https://datos.odepa.gob.cl/dataset/comercio-exterior/resource/670c25a8-ff81-48ab-be4d-da0746bc15ec" target="_blank">
+    ODEPA — Comercio exterior, importaciones 2025
+  </a>
+</p>
 
 
 
